@@ -17,11 +17,24 @@ events = [
     Event(2, "Python Workshop")
 ]
 
+# GET / - welcome message so users know the API is running
+@app.route("/", methods=["GET"])
+def welcome():
+    return jsonify({"message": "Welcome to the Events API"}), 200
+
+# GET /events - return all events as a list
+@app.route("/events", methods=["GET"])
+def get_events():
+    # loop through events and convert each one to a dict
+    events_list = [e.to_dict() for e in events]
+    return jsonify(events_list), 200
+
 # POST /events - Create a new event from JSON input
 @app.route("/events", methods=["POST"])
 def create_event():
     data = request.get_json()
 
+    # make sure the request has a title field
     if data is None or "title" not in data:
         return jsonify({"error": "Title is required"}), 400
 
@@ -31,6 +44,7 @@ def create_event():
     new_event = Event(new_id, data["title"])
     events.append(new_event)
 
+    # return 201 Created with the new event
     return jsonify(new_event.to_dict()), 201
 
 # PATCH /events/<id> - Update the title of an event
@@ -48,6 +62,7 @@ def update_event(event_id):
 
     data = request.get_json()
 
+    # make sure title is provided
     if data is None or "title" not in data:
         return jsonify({"error": "Title is required"}), 400
 
@@ -70,6 +85,7 @@ def delete_event(event_id):
 
     events.remove(event)
 
+    # 204 means success but no content to return
     return "", 204
 
 if __name__ == "__main__":

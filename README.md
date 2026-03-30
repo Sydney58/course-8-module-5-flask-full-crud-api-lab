@@ -16,7 +16,7 @@ In this lab, you will build a **Full CRUD API** to manage a list of events. The 
 - Update existing events using `PATCH`
 - Delete events using `DELETE`
 
-You’ll simulate database-like behavior with in-memory Python class objects and respond to all client requests with properly formatted JSON and appropriate status codes.
+You'll simulate database-like behavior with in-memory Python class objects and respond to all client requests with properly formatted JSON and appropriate status codes.
 
 This lab reinforces essential backend development skills including route design, data mutation, error handling, and RESTful conventions.
 
@@ -54,11 +54,90 @@ Or with pip:
 pip install flask
 ```
 
+## API Routes
+
+### `GET /`
+Returns a welcome message confirming the API is running.
+
+**Response:**
+```json
+{
+  "message": "Welcome to the Events API"
+}
+```
+
+---
+
+### `GET /events`
+Returns a list of all events.
+
+**Response:**
+```json
+[
+  { "id": 1, "title": "Tech Meetup" },
+  { "id": 2, "title": "Python Workshop" }
+]
+```
+
+---
+
+### `POST /events`
+Creates a new event. Requires a JSON body with a `title` field.
+
+**Request body:**
+```json
+{ "title": "Hackathon" }
+```
+
+**Response (201 Created):**
+```json
+{ "id": 3, "title": "Hackathon" }
+```
+
+**Error (400 Bad Request):**
+```json
+{ "error": "Title is required" }
+```
+
+---
+
+### `PATCH /events/<id>`
+Updates the title of an existing event.
+
+**Request body:**
+```json
+{ "title": "Hackathon 2025" }
+```
+
+**Response (200 OK):**
+```json
+{ "id": 1, "title": "Hackathon 2025" }
+```
+
+**Error (404 Not Found):**
+```json
+{ "error": "Event not found" }
+```
+
+---
+
+### `DELETE /events/<id>`
+Deletes an event by ID.
+
+**Response:** `204 No Content`
+
+**Error (404 Not Found):**
+```json
+{ "error": "Event not found" }
+```
+
+---
+
 ## Tasks
 
 ### Task 1: Define the Problem
 
-You’re building a basic event management API. It should:
+You're building a basic event management API. It should:
 
 - Accept event creation via `POST /events`
 - Allow updating event titles via `PATCH /events/<id>`
@@ -113,51 +192,41 @@ if __name__ == "__main__":
 
 ---
 
-### Task 4: Test the API
+### Task 4: Document and Maintain
 
-Start the Flask development server:
-
-```bash
-python app.py
-```
-
-Test your endpoints using Postman or curl:
-
-- `POST http://localhost:5000/events`
-  - Body: `{ "title": "Hackathon" }`
-- `PATCH http://localhost:5000/events/1`
-  - Body: `{ "title": "Hackathon 2025" }`
-- `DELETE http://localhost:5000/events/2`
-
----
-
-## Best Practices
-
-- Use RESTful nouns in routes (e.g., `/events`)
-- Validate incoming JSON and handle missing keys gracefully
-- Use helper functions to reduce code repetition
-- Return:
-  - `201 Created` for successful POST
-  - `200 OK` or `204 No Content` for PATCH and DELETE
+**Best Practices:**
+- Use nouns in your route paths (`/events`).
+- Keep route functions focused and readable.
+- Return meaningful status codes:
+  - `201 Created` for POST
+  - `200 OK` or `204 No Content` for successful PATCH/DELETE
   - `404 Not Found` if a resource doesn't exist
-- Include inline comments to explain logic
+- Use `jsonify()` for all JSON responses.
+- Include in-line comments to explain logic and decisions.
 
 ---
 
 ## Considerations
 
-**1. Input Validation**
-- Ensure the `title` field is provided.
-- Return a `400 Bad Request` if missing.
+**Input Validation**
+- Challenge: What if the user submits no data or misses a required field?
+- Solution: Check that `title` exists in the JSON body and return a `400` if missing.
+- Trade-off: Adds error checking logic but protects API from invalid data.
 
-**2. Event Not Found**
-- Return `404 Not Found` with a clear message when the event ID doesn't exist.
+**Duplicate Logic**
+- Challenge: Searching for an event by ID is repeated.
+- Solution: Consider writing a helper function to handle this pattern.
+- Trade-off: Slight overhead now, but prepares for code reuse.
 
-**3. Reusable Logic**
-- Consider writing a helper function to look up events by ID.
+**Resource Not Found**
+- Challenge: What happens if an event ID doesn't match any record?
+- Solution: Respond with a `404` and a clear message.
+- Trade-off: Adds conditional checks but improves frontend usability.
 
-**4. Scalability**
-- While using a single file works here, separate concerns into modules as your API grows.
+**Preparing for Scale**
+- Challenge: A single file with all logic won't scale as features grow.
+- Solution: Keep logic modular and plan for database integration later.
+- Trade-off: Might feel premature now, but enables long-term flexibility.
 
 ---
 
